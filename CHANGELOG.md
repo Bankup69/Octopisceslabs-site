@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-11 (published EquityFoundry v36: offer line)
+- Copied `rental-calc/` again. The home screen now leads with the approved offer line: "Run any rental's numbers free. No signup. Cash flow, cap rate, cash-on-cash and DSCR." Cache v36.
+
 ## 2026-12-11 (published EquityFoundry v30 to v35)
 - Copied `rental-calc/` from the calculator repo. The live site had been sitting on cache v30 since 2026-11-09, so this publish carries five versions at once: GoatCounter page views on the app, privacy and terms pages (v31), the two GoatCounter event counts (v32), the app-store banner held back until the first calculation of a visit (v33), shared deal links opening on the result card instead of the inputs (v34), and the phone results bar actually jumping to the results (v35).
 - The privacy policy page inside `rental-calc/` now discloses GoatCounter; that went live with this publish, alongside the tracking it describes.
