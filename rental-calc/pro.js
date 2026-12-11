@@ -176,6 +176,36 @@
     dialog.querySelector('.pw-status').textContent = msg || '';
   }
 
+  // ---- Founding Member seats -------------------------------------------------
+  // How many lifetime seats are gone, counted in Supabase by founder_count()
+  // from RevenueCat's purchase webhook. If it can't be read we show no number
+  // at all: a made-up count on a scarcity claim would be a lie to buyers.
+  let seatsTaken = null;
+
+  async function loadSeats() {
+    const cap = config.founder && config.founder.cap;
+    if (!cap || !config.supabase || !config.supabase.url) return null;
+    try {
+      const res = await fetch(`${config.supabase.url}/rest/v1/rpc/founder_count`, {
+        method: 'POST',
+        headers: { apikey: config.supabase.publishableKey, 'Content-Type': 'application/json' },
+        body: '{}',
+      });
+      if (!res.ok) return null;
+      const n = await res.json();
+      return typeof n === 'number' && isFinite(n) && n >= 0 ? n : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function seatsLabel() {
+    const cap = config.founder && config.founder.cap;
+    if (!cap || seatsTaken === null) return '';
+    const left = Math.max(0, cap - seatsTaken);
+    return left ? `${left} of ${cap} left` : 'All seats taken';
+  }
+
   function planButton(plan, price, onClick) {
     const b = document.createElement('button');
     b.type = 'button';
@@ -184,6 +214,13 @@
     b.querySelector('.pw-plan-title').textContent = plan.title;
     b.querySelector('.pw-plan-price').textContent = price;
     b.querySelector('.pw-plan-note').textContent = plan.note || plan.period;
+    if (plan.founder) {
+      const seats = document.createElement('span');
+      seats.className = 'pw-plan-seats';
+      seats.textContent = seatsLabel();
+      seats.hidden = !seats.textContent;
+      b.appendChild(seats);
+    }
     b.addEventListener('click', onClick);
     return b;
   }
@@ -210,6 +247,7 @@
     box.replaceChildren();
     status('');
     showLinks();
+    seatsTaken = await loadSeats();
 
     if (!native && !webKey) {
       // No checkout on this site yet: list the plans and point to the apps.

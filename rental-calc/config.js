@@ -39,8 +39,13 @@ window.APP_CONFIG = {
   plans: [
     { id: '$rc_monthly', title: 'Monthly', price: '$4.99', period: 'per month' },
     { id: '$rc_annual', title: 'Yearly', price: '$29.99', period: 'per year', note: 'Save 50%' },
-    { id: '$rc_lifetime', title: 'Lifetime', price: '$49.99', period: 'one time', note: 'Best value' },
+    { id: '$rc_lifetime', title: 'Founding Member', price: '$49.99', period: 'one time', note: 'Best value', founder: true },
   ],
+
+  // Founding Member seats: the introductory lifetime price, capped. The number
+  // sold is counted by founder_count() in Supabase from RevenueCat's webhook,
+  // never typed in here. Set cap to 0 to drop the seat line entirely.
+  founder: { cap: 50 },
 
   // Apple requires both links on the purchase screen. Our terms include
   // Apple's standard license by reference.

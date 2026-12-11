@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-11 (published EquityFoundry v37: Founding Member seats)
+- Copied `rental-calc/` again. The paywall's lifetime tier is now "Founding Member" with a live count of seats left out of 50, read from the calculator's Supabase. Cache v37.
+
 ## 2026-12-11 (published EquityFoundry v36: offer line)
 - Copied `rental-calc/` again. The home screen now leads with the approved offer line: "Run any rental's numbers free. No signup. Cash flow, cap rate, cash-on-cash and DSCR." Cache v36.
 

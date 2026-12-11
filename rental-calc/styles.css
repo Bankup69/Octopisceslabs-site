@@ -622,6 +622,8 @@ dialog.paywall h2 { margin: 10px 0 4px; font-size: 22px; }
 .pw-plan-price { grid-row: span 2; align-self: center; font-size: 18px; font-weight: 800; }
 .pw-plan-note { font-size: 12px; color: var(--muted); }
 .pw-plan.featured .pw-plan-note { color: var(--accent); font-weight: 700; }
+/* Founding Member seats left. Hidden when the real count can't be read. */
+.pw-plan-seats { grid-column: 1 / -1; font-size: 12px; font-weight: 700; color: var(--accent); }
 .pw-status { min-height: 1.2em; font-size: 13px; color: var(--muted); text-align: center; margin: 10px 0 0; }
 .pw-links { text-align: center; }
 .pw-legal { font-size: 11px; color: var(--muted); line-height: 1.4; margin: 8px 0 0; }
