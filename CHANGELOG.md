@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-11 (published EquityFoundry v38: lifetime retires at 50)
+- Copied `rental-calc/` again. The paywall drops the lifetime tier once the 50 Founding Member seats are sold, leaving Monthly and Yearly with Yearly featured. Cache v38.
+
 ## 2026-12-11 (published EquityFoundry v37: Founding Member seats)
 - Copied `rental-calc/` again. The paywall's lifetime tier is now "Founding Member" with a live count of seats left out of 50, read from the calculator's Supabase. Cache v37.
 

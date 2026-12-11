@@ -38,13 +38,19 @@ window.APP_CONFIG = {
   // and RevenueCat.
   plans: [
     { id: '$rc_monthly', title: 'Monthly', price: '$4.99', period: 'per month' },
-    { id: '$rc_annual', title: 'Yearly', price: '$29.99', period: 'per year', note: 'Save 50%' },
+    // Becomes the headline plan once the Founding Member seats are gone.
+    { id: '$rc_annual', title: 'Yearly', price: '$29.99', period: 'per year', note: 'Save 50%', featuredWhenNoLifetime: true },
     { id: '$rc_lifetime', title: 'Founding Member', price: '$49.99', period: 'one time', note: 'Best value', founder: true },
   ],
 
   // Founding Member seats: the introductory lifetime price, capped. The number
   // sold is counted by founder_count() in Supabase from RevenueCat's webhook,
   // never typed in here. Set cap to 0 to drop the seat line entirely.
+  //
+  // Lifetime is the founders' offer only: once the 50 are sold the tier comes
+  // off the paywall for good and only Monthly and Yearly remain (owner
+  // decision 2026-12-11). Pro covers everything, Ingot included; there is no
+  // separate Ingot charge.
   founder: { cap: 50 },
 
   // Apple requires both links on the purchase screen. Our terms include

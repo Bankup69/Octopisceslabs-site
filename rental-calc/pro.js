@@ -181,6 +181,32 @@
   // from RevenueCat's purchase webhook. If it can't be read we show no number
   // at all: a made-up count on a scarcity claim would be a lie to buyers.
   let seatsTaken = null;
+  const GONE_KEY = 'rental-calc:founder-seats-gone';
+  const rememberGone = (gone) => {
+    try {
+      if (gone) localStorage.setItem(GONE_KEY, '1');
+      else localStorage.removeItem(GONE_KEY);
+    } catch (_) {}
+  };
+  const wasGone = () => {
+    try { return localStorage.getItem(GONE_KEY) === '1'; } catch (_) { return false; }
+  };
+
+  // True once all the seats are sold. Lifetime is then off the paywall for
+  // good. A real count always wins, so a refund frees the seat and the offer
+  // comes back; when the count can't be read we keep whatever we last knew,
+  // rather than putting a retired offer back on sale over a dropped request.
+  function founderGone() {
+    const cap = config.founder && config.founder.cap;
+    if (!cap) return false;
+    if (seatsTaken === null) return wasGone();
+    const gone = seatsTaken >= cap;
+    rememberGone(gone);
+    return gone;
+  }
+
+  // Monthly and Yearly always; Lifetime only while seats remain.
+  const visiblePlans = () => config.plans.filter((p) => !(p.founder && founderGone()));
 
   async function loadSeats() {
     const cap = config.founder && config.founder.cap;
@@ -202,14 +228,17 @@
   function seatsLabel() {
     const cap = config.founder && config.founder.cap;
     if (!cap || seatsTaken === null) return '';
-    const left = Math.max(0, cap - seatsTaken);
-    return left ? `${left} of ${cap} left` : 'All seats taken';
+    // Sold out needs no label: founderGone() takes the tier off the paywall.
+    const left = cap - seatsTaken;
+    return left > 0 ? `${left} of ${cap} left` : '';
   }
 
   function planButton(plan, price, onClick) {
     const b = document.createElement('button');
     b.type = 'button';
-    b.className = 'pw-plan' + (plan.note === 'Best value' ? ' featured' : '');
+    const featured = plan.note === 'Best value' ||
+      (plan.featuredWhenNoLifetime && founderGone());
+    b.className = 'pw-plan' + (featured ? ' featured' : '');
     b.innerHTML = '<span class="pw-plan-title"></span><span class="pw-plan-price"></span><span class="pw-plan-note"></span>';
     b.querySelector('.pw-plan-title').textContent = plan.title;
     b.querySelector('.pw-plan-price').textContent = price;
@@ -252,7 +281,7 @@
     if (!native && !webKey) {
       // No checkout on this site yet: list the plans and point to the apps.
       const links = config.storeLinks;
-      config.plans.forEach((plan) => box.appendChild(planButton(plan, plan.price, () => {
+      visiblePlans().forEach((plan) => box.appendChild(planButton(plan, plan.price, () => {
         const url = /android/i.test(navigator.userAgent) ? links.android || links.ios : links.ios || links.android;
         if (url) window.open(url, '_blank', 'noopener');
         else status('Pro is coming soon. Tap “Get notified” below and we’ll email you at launch.');
@@ -264,7 +293,7 @@
       const user = Account.user();
       if (!user) {
         // Prices come from RevenueCat once signed in; show the usual ones until then.
-        config.plans.forEach((plan) => box.appendChild(planButton(plan, plan.price, () => buyWeb(plan.id))));
+        visiblePlans().forEach((plan) => box.appendChild(planButton(plan, plan.price, () => buyWeb(plan.id))));
         return;
       }
       status('Loading prices…');
@@ -272,7 +301,7 @@
         const offerings = await (await webInstance(user)).getOfferings();
         const packages = (offerings.current && offerings.current.availablePackages) || [];
         status(packages.length ? '' : 'No plans are available right now.');
-        config.plans.forEach((plan) => {
+        visiblePlans().forEach((plan) => {
           const pkg = packages.find((p) => p.identifier === plan.id);
           if (pkg) box.appendChild(planButton(plan, pkg.product.currentPrice.formattedPrice, () => buyWeb(plan.id, pkg)));
         });
@@ -283,7 +312,7 @@
     }
 
     if (!configured) {
-      config.plans.forEach((plan) => box.appendChild(planButton(plan, plan.price, () => status('Purchases are not set up yet.'))));
+      visiblePlans().forEach((plan) => box.appendChild(planButton(plan, plan.price, () => status('Purchases are not set up yet.'))));
       return;
     }
     status('Loading prices…');
@@ -291,7 +320,7 @@
       const offerings = await Purchases.getOfferings();
       const packages = (offerings.current && offerings.current.availablePackages) || [];
       status(packages.length ? '' : 'No plans are available right now.');
-      config.plans.forEach((plan) => {
+      visiblePlans().forEach((plan) => {
         const pkg = packages.find((p) => p.identifier === plan.id);
         if (pkg) box.appendChild(planButton(plan, pkg.product.priceString, () => buyNative(pkg)));
       });
