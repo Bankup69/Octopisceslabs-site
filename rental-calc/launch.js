@@ -7,6 +7,9 @@
   const config = window.APP_CONFIG;
   const DONE_KEY = 'rental-calc:launch-signup';
   const HIDE_KEY = 'rental-calc:launch-banner-hidden';
+  // Set by app.js on the first calculation. Session-scoped on purpose: every
+  // visit starts on a clean first screen, returning visitors included.
+  const CALC_KEY = 'rental-calc:session-calc-done';
   const Cap = window.Capacitor;
   const native = !!(Cap && Cap.isNativePlatform && Cap.isNativePlatform());
 
@@ -15,6 +18,7 @@
 
   const read = (k) => { try { return localStorage.getItem(k); } catch (_) { return null; } };
   const write = (k, v) => { try { localStorage.setItem(k, v); } catch (_) {} };
+  const readSession = (k) => { try { return sessionStorage.getItem(k); } catch (_) { return null; } };
 
   async function join(email, source) {
     const res = await fetch(`${config.supabase.url}/rest/v1/rpc/join_launch_list`, {
@@ -104,10 +108,11 @@
     const slot = document.getElementById('launch-banner');
     if (!slot) return;
     const done = read(DONE_KEY) === '1';
-    // Visitors from an ad or a /deal/ link, and anyone who hasn't run a number
-    // yet, see the calculator first.
+    // Nothing competes with the promise and the input fields on first load:
+    // visitors from an ad or a /deal/ link, and anyone who hasn't run a number
+    // yet this visit, see the calculator only.
     slot.hidden = native || read(HIDE_KEY) === '1' || !!(window.Stats && window.Stats.fromCampaign()) ||
-      read('rental-calc:calc-done') !== '1';
+      readSession(CALC_KEY) !== '1';
     if (slot.hidden) return;
     // Installed from the browser ("Add to home screen"), it can look like the
     // store app, so say plainly which version this is.

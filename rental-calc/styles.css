@@ -250,7 +250,12 @@ input:focus { outline: 2px solid var(--accent); outline-offset: 0; border-color:
 .pct::after { content: "%"; right: 28px; }
 
 .results { position: sticky; top: 72px; }
-@media (max-width: 860px) { .results { position: static; } }
+@media (max-width: 860px) {
+  .results { position: static; }
+  /* Opened from a shared deal link (see app.js): the result card sits above
+     the inputs, so the answer is the first thing on screen. */
+  #view-calc.results-first .results { order: -1; }
+}
 
 .hero {
   background: var(--accent-soft);

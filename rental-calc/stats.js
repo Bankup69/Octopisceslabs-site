@@ -4,6 +4,11 @@
 // property numbers or cookies. Just the event name and, when the visit came
 // from one of our links, which ad or post it was (utm_source, utm_content and
 // the /deal/ example name).
+//
+// Two of these (a visit from a /deal/ link, and the first result shown after
+// an edit) are also sent to GoatCounter as events, so both the visit count
+// and the calculation count show up together on the GoatCounter dashboard
+// without needing a Supabase query.
 (function () {
   'use strict';
 
@@ -53,11 +58,29 @@
     } catch (_) {}
   }
 
+  // Send a GoatCounter "event" (not a pageview) once per session, so it shows
+  // up in the GoatCounter dashboard as its own counted item. Waits for
+  // count.js to finish loading if it hasn't yet.
+  function gcEvent(name, once) {
+    if (off) return;
+    if (once) { const k = 'rental-calc:stats-gc-' + name; if (ss.get(k)) return; ss.set(k, '1'); }
+    const fire = () => {
+      try { window.goatcounter.count({ path: name, title: name, event: true }); } catch (_) {}
+    };
+    if (window.goatcounter && window.goatcounter.count) fire();
+    else {
+      const s = document.querySelector('script[data-goatcounter]');
+      if (s) s.addEventListener('load', fire, { once: true });
+    }
+  }
+
   window.Stats = {
     log,
+    gcEvent,
     // True when the visit came from an ad, a post or a /deal/ example link.
     fromCampaign: () => !!(from.deal || params.get('utm_source') || params.get('p') || params.get('view')),
   };
 
   log('visit', true);
+  if (from.deal) gcEvent('deal-link-visit', true);
 })();

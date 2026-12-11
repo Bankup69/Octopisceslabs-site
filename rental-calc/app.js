@@ -674,6 +674,7 @@
     fillForm(Object.assign({}, DEFAULTS, window.Settings.newPropertyDefaults(), { strategy: keep }));
     setCurrent(null);
     history.replaceState(history.state, '', location.pathname);
+    $('view-calc').classList.remove('results-first');
     updateSavedCount();
     render();
   }
@@ -715,16 +716,27 @@
   form.addEventListener('input', render);
   // The first number someone changes is their first calculation (counted once per visit).
   form.addEventListener('input', () => {
-    if (window.Stats) window.Stats.log('first_calc', true);
+    if (window.Stats) { window.Stats.log('first_calc', true); window.Stats.gcEvent('result-after-edit', true); }
     if (exampleMode) { setExample(false); $('current-name').textContent = 'New property'; }
     try {
-      if (localStorage.getItem('rental-calc:calc-done') !== '1') {
-        localStorage.setItem('rental-calc:calc-done', '1');
+      // Session-scoped (see CALC_KEY in launch.js), so the launch banner shows
+      // up under the result card after this visit's first number, not on load.
+      if (sessionStorage.getItem('rental-calc:session-calc-done') !== '1') {
+        sessionStorage.setItem('rental-calc:session-calc-done', '1');
         if (window.Launch && window.Launch.refresh) window.Launch.refresh();
       }
     } catch (_) {}
   });
   $('btn-start-blank').addEventListener('click', () => { setExample(false); newProperty(); });
+
+  // The results bar at the bottom of phone screens jumps to the result card,
+  // whichever side of the inputs it is on. The sticky topbar would otherwise
+  // cover the top of the card, so take its height off.
+  $('mini-result').addEventListener('click', () => {
+    const bar = document.querySelector('.topbar');
+    const y = $('hero').getBoundingClientRect().top + window.scrollY - (bar ? bar.offsetHeight : 0) - 12;
+    window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+  });
 
   // ---- dashboard -------------------------------------------------------------
 
@@ -954,10 +966,11 @@
 
   let initial = Object.assign({}, DEFAULTS, window.Settings.newPropertyDefaults());
   let initialName = null;
+  let fromLink = false;   // the URL carried a deal: answer first (see below)
   try {
     const shared = params.get('p') ||
       (location.hash.length > 1 ? decodeURIComponent(location.hash.slice(1)) : null);
-    if (shared) initial = JSON.parse(shared);
+    if (shared) { initial = JSON.parse(shared); fromLink = true; }
     else {
       const draft = JSON.parse(localStorage.getItem(DRAFT_KEY));
       if (draft) {
@@ -982,16 +995,15 @@
   // Returning users with saved deals don't need the one-line pitch.
   const pitchEl = $('pitch');
   if (pitchEl) pitchEl.hidden = Object.keys(loadSaved()).length > 0 && !(window.Stats && window.Stats.fromCampaign());
-  // Opened from an ad or a /deal/ link: show the result first, as in the video.
-  if (params.get('p') && !sharedText) {
-    if (window.matchMedia && window.matchMedia('(max-width: 860px)').matches) {
-      setTimeout(() => {
-        const bar = document.querySelector('.topbar');
-        const y = $('hero').getBoundingClientRect().top + window.scrollY - (bar ? bar.offsetHeight : 0) - 12;
-        window.scrollTo(0, Math.max(0, y));
-      }, 250);
-    }
-    setTimeout(() => toast('This is the example deal. Change any number to run your own.'), 400);
+  // Opened from a shared deal link or an ad: the answer comes first. render()
+  // above has already run the numbers, so there is nothing to press; the
+  // results-first class lifts the result card above the input fields where the
+  // layout is a single column (phones). The inputs stay below for editing.
+  if (fromLink && !sharedText) {
+    $('view-calc').classList.add('results-first');
+    const go = document.querySelector('.mini-go');
+    if (go) go.textContent = 'Results ↑';   // the card is above the inputs now
+    setTimeout(() => toast('Change any number to run your own.'), 400);
   }
   // Links from Ingot ads and guides (?view=ingot) open Ingot directly.
   // (Ingot loads after this file, so wait for the page to finish loading.)

@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-11 (published EquityFoundry v30 to v35)
+- Copied `rental-calc/` from the calculator repo. The live site had been sitting on cache v30 since 2026-11-09, so this publish carries five versions at once: GoatCounter page views on the app, privacy and terms pages (v31), the two GoatCounter event counts (v32), the app-store banner held back until the first calculation of a visit (v33), shared deal links opening on the result card instead of the inputs (v34), and the phone results bar actually jumping to the results (v35).
+- The privacy policy page inside `rental-calc/` now discloses GoatCounter; that went live with this publish, alongside the tracking it describes.
+
 ## 2026-11-09 (brand pass)
 - New link previews. Home page: `img/og-home.jpg` (logo, "Hobbies, engineered.", EquityFoundry and Next Set). Calculator and the three calculator guides: `rental-calc/icons/og-preview.png` (promise plus a real result). New file names so social sites fetch them fresh. Next Set pages keep `img/og-image.jpg`.
 - Published EquityFoundry cache v30 (new preview, brand files).

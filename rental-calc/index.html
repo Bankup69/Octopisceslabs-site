@@ -35,6 +35,8 @@
     try { var t = (JSON.parse(localStorage.getItem('rental-calc:settings')) || {}).theme;
       if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (e) {}
   </script>
+  <script data-goatcounter="https://equityfoundry.goatcounter.com/count"
+    async src="//gc.zgo.at/count.js"></script>
 </head>
 <body>
   <h1 class="sr-only">EquityFoundry rental property calculator</h1>
@@ -79,7 +81,6 @@
 
     <div class="wrap">
       <p class="pitch" id="pitch"><strong>See any rental's cash flow in seconds.</strong> Long-term rentals are free, no signup. Airbnb, BRRRR and flips are part of Pro.</p>
-      <div class="launch-banner" id="launch-banner" role="region" aria-label="App launch" hidden></div>
       <div class="strategies" role="radiogroup" aria-label="Strategy" id="strategies">
         <button type="button" role="radio" data-strategy="rental">Long-term rental <span class="free">FREE</span></button>
         <button type="button" role="radio" data-strategy="str">Short-term rental <span class="lock">PRO</span></button>
@@ -222,6 +223,11 @@
         </details>
 
         <p class="disclaimer">These are estimates. They’re only as good as the numbers you put in. This isn’t financial advice.</p>
+
+        <!-- Shown by launch.js only after a calculation has been run in this
+             session, and only here, under the result card. A first-time
+             visitor sees the promise and the input fields, nothing else. -->
+        <div class="launch-banner" id="launch-banner" role="region" aria-label="App launch" hidden></div>
       </section>
     </main>
     <button type="button" class="mini-result" id="mini-result" aria-label="Jump to results">
