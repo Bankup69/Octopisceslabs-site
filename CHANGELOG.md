@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-12 (account deletion page for EquityFoundry)
+- Copied `rental-calc/delete-account.html` across: the public account-deletion page Google Play requires on the store listing. Privacy policy links to it, cache v39, added to `sitemap.xml`.
+
 ## 2026-12-11 (published EquityFoundry v38: lifetime retires at 50)
 - Copied `rental-calc/` again. The paywall drops the lifetime tier once the 50 Founding Member seats are sold, leaving Monthly and Yearly with Yearly featured. Cache v38.
 
