@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-18
+
+- Added `rental-calc/support.html`, a support page for EquityFoundry: contact and response time, common questions (free vs Pro, restoring purchases, cancelling a subscription, where data lives, offline use, exports, account deletion, reporting a math problem), plus guide and legal links. Added it to the sitemap.
+- Why: Apple requires a Support URL for App Store submission and will not accept a mailto: link, which is all the app offered.
+
 ## 2026-12-12 (account deletion page for EquityFoundry)
 - Copied `rental-calc/delete-account.html` across: the public account-deletion page Google Play requires on the store listing. Privacy policy links to it, cache v39, added to `sitemap.xml`.
 
