@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-23
+
+- Next Set privacy page: added the optional age, sex, waist and height used to score military fitness tests. New effective date on the privacy and terms pages, to match the app.
+
 ## 2026-12-18
 
 - Added `rental-calc/support.html`, a support page for EquityFoundry: contact and response time, common questions (free vs Pro, restoring purchases, cancelling a subscription, where data lives, offline use, exports, account deletion, reporting a math problem), plus guide and legal links. Added it to the sitemap.
