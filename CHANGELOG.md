@@ -1,5 +1,9 @@
 # Changelog
 
+
+## 2026-12-30
+- Search: new short link octopisceslabs.com/equityfoundry that opens the app (canonical points at /rental-calc/ so Google sees one page). Home page title and description now name EquityFoundry, with Organization/Brand structured data for EquityFoundry and Next Set. Sitemap date for /rental-calc/ refreshed. The app page itself now leads with "EquityFoundry" in its title (from the Rental-Income-Calculator repo).
+
 ## 2026-12-23
 
 - Next Set privacy page: added the optional age, sex, waist and height used to score military fitness tests. New effective date on the privacy and terms pages, to match the app.

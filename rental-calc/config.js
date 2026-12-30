@@ -18,8 +18,8 @@ window.APP_CONFIG = {
   },
 
   revenueCat: {
-    iosApiKey: '',       // appl_...
-    androidApiKey: '',   // goog_...
+    iosApiKey: 'appl_CYUwYDQeGoFjueZYxPAMQVXGhwL',
+    androidApiKey: 'goog_HGocZfIvjzubOXKLoDcZhNfleIP',
     // Web Billing (Stripe) public key, rcb_... Leave empty to keep web
     // checkout off; the paywall then points to the apps.
     webBillingKey: 'rcb_FMxqBrtKwfUrmcYVokGpbeFhENGb',
